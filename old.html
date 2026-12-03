@@ -22,7 +22,7 @@ svg#stage{display:block;width:100%;height:auto}
 #dots{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}#dots u{height:5px;flex:1;min-width:10px;border-radius:3px;background:#1b3558}#dots u.d{background:var(--c,#2fa7ff)}
 .hide{display:none}
 body.deep #menu>h1,body.deep #menu>.sub{display:none}
-#sumbox{margin-top:12px;padding:14px;border-radius:14px;background:#0f2442;border:1px solid var(--c,#2fa7ff);font-size:15px;line-height:1.55;direction:ltr;text-align:left}#sumbox h3{margin:0 0 6px;font-size:16px;color:var(--c,#2fa7ff)}#sumbox h4{margin:12px 0 4px;font-size:14px;color:var(--c,#2fa7ff);text-transform:uppercase;letter-spacing:.5px}#sumbox ul{margin:0;padding-left:20px}#sumbox li{margin:2px 0}
+#sumbox{margin-top:12px;padding:14px;border-radius:14px;background:#0f2442;border:1px solid #1f3b61;font-size:14.5px;line-height:1.55;direction:ltr;text-align:left}#sumbox h3{margin:0 0 6px;font-size:16px;color:var(--c,#2fa7ff)}#sumbox h4{margin:12px 0 4px;font-size:14px;color:#ffe08a;letter-spacing:.3px}#sumbox ul{margin:0;padding-left:20px}#sumbox li{margin:2px 0}
 text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .liq,.sed,.clot{transform-box:fill-box;transform-origin:50% 100%}
 </style></head><body>
@@ -407,7 +407,7 @@ function build(){const mb=$('mbody');mb.innerHTML='<div class="grid">'+DIS.map((
 function openD(i){curD=DIS[i];$('mbody').innerHTML=`<div class="bar">${DIS.length>1?'<button id="mb">← All</button>':''}<h1 style="margin:0">${curD.ic} ${curD.name}</h1></div><div class="tests">`+curD.tests.map((t,j)=>`<div class="t" style="--c:${curD.col}" data-j="${j}"><i>${j+1}</i><span>${t.name}<br><small>${t.sub||''}</small></span>▶</div>`).join('')+'</div>';
  if($('mb'))$('mb').onclick=build;document.querySelectorAll('.t').forEach(e=>e.onclick=()=>play(+e.dataset.j))}
 async function play(j){cur=j;const t=curD.tests[j];$('menu').classList.add('hide');$('player').classList.remove('hide');$('ttl').textContent=t.name;document.body.style.setProperty('--c',curD.col);$('player').style.setProperty('--c',curD.col);
- if(window.speechSynthesis)speechSynthesis.cancel();const my=++tok;paused=false;$('pz').textContent='⏸ Pause';$('dots').innerHTML='';$('sumbox').classList.add('hide');$('cap').innerHTML='<b>1</b><span>…</span>';const c=makeCtx(my);c.clear();c.bg();
+ if(window.speechSynthesis)speechSynthesis.cancel();const my=++tok;paused=false;$('pz').textContent='⏸ Pause';$('dots').innerHTML='';showSum();$('cap').innerHTML='<b>1</b><span>…</span>';const c=makeCtx(my);c.clear();c.bg();
  try{await c.say('USE:'+curD.id+'.'+j);await t.run(c);if(my===tok){$('cap').insertAdjacentHTML('beforeend','<span style="margin-left:auto;color:#8fa8c4;font-size:13px">✓ done</span>');showSum()}}catch(e){if(e!=='x')console.error(e)}}
 $('back').onclick=()=>{tok++;if(curA)curA.pause();if(window.speechSynthesis)speechSynthesis.cancel();$('sumbox').classList.add('hide');$('player').classList.add('hide');$('menu').classList.remove('hide');L.innerHTML=''};
 $('mu').onclick=()=>{muted=!muted;$('mu').textContent=muted?'🔇':'🔊';if(muted&&curA)curA.pause()};
