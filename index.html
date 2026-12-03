@@ -88,7 +88,7 @@ button:active{transform:scale(.97)}
    </div>
   </div>
   <div id="sumbox"></div>
-  <iframe id="oldframe" class="hide" style="width:100%;height:78vh;border:0;border-radius:16px;background:#07121f"></iframe>
+  <iframe id="oldframe" allow="autoplay" class="hide" style="width:100%;height:78vh;border:0;border-radius:16px;background:#07121f"></iframe>
  </div>
 </div>
 <script src="data.js"></script>
@@ -131,7 +131,7 @@ function openTest(key){
   $('playerbox').classList.add('hide');
   $('sumbox').classList.add('hide');
   var f=$('oldframe');f.classList.remove('hide');
-  f.src='old.html#d='+key.split('.')[0];
+  f.src='old.html#d='+key.split('.')[0]+'&t='+key.split('.')[1];
   show('pview');
   return;
  }
@@ -167,18 +167,21 @@ async function wait(ms){var left=ms/speed,my=tok;while(left>0){if(my!==tok)throw
 function showScene(i){
  var w=$('stagewrap');
  var img=new Image();
- img.src='scenes/'+SC[i].img+'.jpg';
- img.onload=function(){
+ var shown=false;
+ function reveal(){
+  if(shown)return;shown=true;
   w.appendChild(img);
   requestAnimationFrame(function(){requestAnimationFrame(function(){
    var old=w.querySelector('img.on');
    img.classList.add('on');
    if(old)setTimeout(function(){old.remove()},1000);
   })});
- };
- img.onerror=function(){
-  // missing scene image: keep previous frame, caption still advances
- };
+ }
+ img.onload=function(){reveal()};
+ img.onerror=function(){/* missing scene: keep previous frame */};
+ // if the load event is missed (cached image race), reveal shortly after
+ img.src='scenes/'+SC[i].img+'.jpg';
+ setTimeout(function(){if(img.complete&&img.naturalWidth>0)reveal()},600);
  // preload next
  if(i+1<SC.length){var nx=new Image();nx.src='scenes/'+SC[i+1].img+'.jpg'}
 }
@@ -205,10 +208,11 @@ function playScene(i){
     };
     var p=curA.play();
     if(p&&p.catch)p.catch(function(){});
+    var t0=performance.now();
     await new Promise(function(res){
-     var done=false;curA.onended=function(){if(!done){done=true;res()}};
-     curA.onerror=function(){if(!done){done=true;res()}};
-     setTimeout(function(){if(!done){done=true;res()}},est/speed+2500);
+     var done=false;function fin(){if(!done){done=true;clearInterval(iv);res()}}
+     curA.onended=fin;curA.onerror=fin;
+     var iv=setInterval(function(){if(performance.now()-t0>est/speed+2500)fin()},250);
     });
    }catch(e){await wait(est)}
   }else{await wait(est)}
@@ -271,9 +275,19 @@ $('fs').onclick=function(){
  var el=$('playerbox');
  var d=document;
  if(d.fullscreenElement||d.webkitFullscreenElement){
-  (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+  var ex=d.exitFullscreen||d.webkitExitFullscreen;if(ex)ex.call(d);
  }else{
-  (el.requestFullscreen||el.webkitRequestFullscreen).call(el);
+  var rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(rq){rq.call(el)}
+  else{
+   // no fullscreen API (older phones): fake it with a fixed overlay
+   el.style.position='fixed';el.style.inset='0';el.style.zIndex='999';
+   el.style.background='#07121f';el.style.padding='10px';el.style.overflow='auto';
+   var b=document.createElement('button');b.textContent='✕ Close';
+   b.style.position='sticky';b.style.top='0';b.style.marginLeft='auto';b.style.display='block';
+   b.onclick=function(){el.style.cssText='';b.remove()};
+   el.prepend(b);
+  }
  }
 };
 buildMenu();
